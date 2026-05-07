@@ -1,0 +1,742 @@
+/* ── Reset & base ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #000;
+  color: #ccc;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ── Canvas mundo ──────────────────────────────────────────────── */
+#world {
+  display: block;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  cursor: crosshair;
+}
+
+/* ── HUD top-right ─────────────────────────────────────────────── */
+#hud {
+  position: fixed;
+  top: 8px; right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  background: rgba(0, 8, 0, 0.72);
+  border: 1px solid #1a3a1a;
+  padding: 6px 10px 5px;
+  color: #ccc;
+  font-size: 12px;
+  font-family: 'Courier New', monospace;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* ── Barra fixa topo-esquerda ─────────────────────────────────────── */
+#topbar {
+  position: fixed;
+  top: 8px; left: 8px;
+  display: flex;
+  gap: 6px;
+  z-index: 500;
+}
+
+#btn-menu {
+  background: rgba(8,16,8,0.92);
+  border: 1px solid #2a6a2a;
+  color: #7fff7f;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+#btn-menu:hover { background: rgba(20,50,20,0.98); color: #afffaf; }
+
+#btn-about {
+  background: rgba(8,16,8,0.92);
+  border: 1px solid #2a5a2a;
+  color: #8fb;
+  font-size: 11px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+#btn-about:hover { background: rgba(20,50,20,0.98); color: #bdf; }
+
+/* ── Menu flutuante ────────────────────────────────────────────── */
+#fp-menu {
+  min-width: 220px;
+  max-width: 240px;
+  z-index: 490;
+}
+
+#fp-about {
+  min-width: 360px;
+  max-width: 460px;
+  z-index: 400;
+}
+
+.fp-about-body {
+  overflow-y: auto;
+  max-height: calc(80vh - 40px);
+}
+
+.fp-about-title {
+  color: #7fff7f;
+  font-size: 14px;
+  margin: 0 0 8px;
+  letter-spacing: 0.04em;
+}
+
+.fp-about-intro {
+  font-size: 11px;
+  color: #adc;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.fp-about-section {
+  margin-bottom: 14px;
+  border-left: 2px solid #2a5a2a;
+  padding-left: 10px;
+}
+
+.fp-about-section-title {
+  font-size: 10px;
+  font-weight: bold;
+  color: #7fff7f;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.fp-about-section p {
+  font-size: 11px;
+  color: #adc;
+  line-height: 1.6;
+  margin: 0 0 4px;
+}
+
+.fp-about-ol,
+.fp-about-ul {
+  font-size: 11px;
+  color: #adc;
+  margin: 4px 0 6px 16px;
+  line-height: 1.7;
+  padding: 0;
+}
+
+.fp-about-ul {
+  list-style: disc;
+}
+
+.fp-about-ol {
+  list-style: decimal;
+}
+
+.fp-about-ol li strong,
+.fp-about-ul li strong {
+  color: #cef;
+}
+
+.fp-about-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.fp-about-swatch-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #8fb;
+}
+
+.fp-about-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.fp-about-rule {
+  margin-top: 10px;
+  color: #7fc;
+  font-size: 11px;
+  border-top: 1px solid #1a4a1a;
+  padding-top: 10px;
+  font-style: italic;
+}
+
+.menu-body {
+  padding: 0 !important;
+}
+
+.menu-item {
+  background: none;
+  border: none;
+  border-bottom: 1px solid #0e2a0e;
+  color: #8fb;
+  padding: 10px 18px;
+  text-align: left;
+  width: 100%;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+  display: block;
+}
+.menu-item:hover { background: #132813; color: #7fff7f; }
+
+.menu-separator {
+  height: 1px;
+  background: #1a4a1a;
+  margin: 2px 0;
+}
+
+.menu-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 16px;
+  border-bottom: 1px solid #0e2a0e;
+  color: #8fb;
+  font-size: 11px;
+}
+
+
+/* ── Janelas flutuantes ────────────────────────────────────────── */
+.floating-panel {
+  position: fixed;
+  background: rgba(6,12,6,0.97);
+  border: 1px solid #2a5a2a;
+  min-width: 240px;
+  max-width: 290px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.75);
+  z-index: 300;
+}
+.floating-panel.hidden { display: none; }
+
+.fp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 5px 10px;
+  background: rgba(12,26,12,0.98);
+  border-bottom: 1px solid #1a4a1a;
+  cursor: grab;
+  user-select: none;
+}
+.fp-header:active { cursor: grabbing; }
+
+.fp-title {
+  color: #7fff7f;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.fp-close {
+  background: none;
+  border: none;
+  color: #555;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.fp-close:hover { color: #f77; }
+
+.fp-body {
+  padding: 10px 14px 14px;
+}
+
+/* ── Subtítulo dentro de janela flutuante ──────────────────────── */
+.fp-subsection-title {
+  color: #5a9a5a;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  margin: 12px 0 5px;
+  padding-left: 6px;
+  border-left: 2px solid #2a6a2a;
+}
+
+/* ── Seções do painel ──────────────────────────────────────────── */
+.section { margin: 6px 0; }
+
+.section label {
+  display: block;
+  color: #8fb;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+
+.section-title {
+  color: #5a9a5a;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  margin: 10px 0 5px;
+  padding-left: 6px;
+  border-left: 2px solid #2a6a2a;
+}
+
+.section.center { text-align: center; }
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.row-btns {
+  display: flex;
+  gap: 6px;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #1a3a1a;
+  margin: 10px 0;
+}
+
+/* ── Inputs ────────────────────────────────────────────────────── */
+input[type="number"] {
+  flex: 1;
+  background: #0a150a;
+  border: 1px solid #2a4a2a;
+  color: #9fc;
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 12px;
+  border-radius: 2px;
+  width: 100%;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #1a3a1a;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #3a8a3a;
+  cursor: pointer;
+  border: 1px solid #5f5;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #3a8a3a;
+  cursor: pointer;
+  border: 1px solid #5f5;
+}
+
+/* ── Botões ────────────────────────────────────────────────────── */
+button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  border-radius: 2px;
+  border: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-primary {
+  background: #1a4a1a;
+  color: #7fff7f;
+  border: 1px solid #3a8a3a;
+  padding: 8px 16px;
+  width: 100%;
+  font-size: 13px;
+}
+.btn-primary:hover { background: #2a6a2a; }
+
+.btn-secondary {
+  background: #0f2a0f;
+  color: #6bc;
+  border: 1px solid #1a4a3a;
+  padding: 5px 10px;
+  flex: 1;
+}
+.btn-secondary:hover { background: #1a3a2a; color: #9ef; }
+
+#btn-rand-seed {
+  background: #1a2a1a;
+  border: 1px solid #2a5a2a;
+  color: #7f7;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+#btn-rand-seed:hover { background: #2a4a2a; }
+
+/* ── Toggle ────────────────────────────────────────────────────── */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0;
+  color: #8fb;
+  font-size: 11px;
+}
+
+.toggle {
+  background: #0f2a0f;
+  border: 1px solid #2a5a2a;
+  color: #666;
+  padding: 2px 10px;
+  font-size: 11px;
+  border-radius: 2px;
+}
+
+.toggle.on {
+  background: #1a4a1a;
+  color: #3f3;
+  border-color: #3a8a3a;
+}
+
+/* btn-about is now a standalone button in #topbar — styled above */
+
+
+/* ── Modal ─────────────────────────────────────────────────────── */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 400;
+}
+
+.modal.hidden { display: none; }
+
+.modal-box {
+  background: #0a180a;
+  border: 1px solid #2a5a2a;
+  padding: 24px 28px;
+  max-width: 480px;
+  width: 90%;
+  color: #bdb;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.modal-box.wide {
+  max-width: 680px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-box h2 {
+  color: #7fff7f;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.modal-box pre {
+  background: #060e06;
+  padding: 12px;
+  font-size: 11px;
+  overflow-x: auto;
+  color: #8fa;
+  white-space: pre-wrap;
+}
+
+.modal-box button {
+  margin-top: 16px;
+  background: #1a4a1a;
+  color: #7fff7f;
+  border: 1px solid #3a8a3a;
+  padding: 6px 18px;
+}
+.modal-box button:hover { background: #2a6a2a; }
+
+/* ── Wrapper do gráfico (posicionamento relativo ao botão) ─────── */
+#chart-wrapper {
+  position: fixed;
+  bottom: 10px; right: 10px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* ── Alrça de arrasto do gráfico ─────────────────────────── */
+#chart-drag-handle {
+  background: rgba(8,18,8,0.96);
+  border: 1px solid #1a3a1a;
+  border-bottom: 1px solid #0e2a0e;
+  height: 14px;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  flex-shrink: 0;
+}
+#chart-drag-handle::after {
+  content: '·····';
+  color: #2a6a2a;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+#chart-drag-handle:active { cursor: grabbing; }
+#chart-wrapper.fullscreen #chart-drag-handle { display: none; }
+
+#chart-wrapper.hidden { display: none; }
+
+/* ── Mini gráfico padrão ────────────────────────────────────────── */
+#chart {
+  background: rgba(5,12,5,0.88);
+  border: 1px solid #1a3a1a;
+  display: block;
+  pointer-events: none;
+  transition: width 0.25s ease, height 0.25s ease,
+              top 0.25s ease, left 0.25s ease,
+              right 0.25s ease, bottom 0.25s ease,
+              background 0.25s ease;
+}
+
+/* ── Gráfico em tela cheia ──────────────────────────────────────── */
+#chart-wrapper.fullscreen {
+  position: fixed;
+  inset: 0;
+  bottom: auto; right: auto;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+#chart-wrapper.fullscreen #chart {
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 8, 0, 0.55); /* leve transparência: mundo visível atrás */
+  border: none;
+  pointer-events: none;
+}
+
+/* ── Botão tela cheia ───────────────────────────────────────────── */
+#btn-chart-fullscreen {
+  position: absolute;
+  top: 4px; right: 4px;
+  background: rgba(10,18,10,0.80);
+  border: 1px solid #2a5a2a;
+  color: #5c5;
+  font-size: 13px;
+  padding: 2px 5px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 101;
+  pointer-events: all;
+}
+#btn-chart-fullscreen:hover { background: rgba(20,50,20,0.95); color: #7fff7f; }
+
+/* Em tela cheia o botão fica no canto superior direito do chart */
+#chart-wrapper.fullscreen #btn-chart-fullscreen {
+  position: fixed;
+  top: 10px; right: 10px;
+  pointer-events: all;
+  z-index: 102;
+}
+
+/* ── Legenda do gráfico ────────────────────────────────────────── */
+#chart-legend {
+  position: fixed;
+  bottom: 12px;
+  right: 10px;
+  display: flex;
+  gap: 14px;
+  z-index: 101;
+  pointer-events: none;
+  font-size: 10px;
+}
+
+#chart-legend span { display: flex; align-items: center; gap: 4px; }
+#chart-legend .dot-plant  { background: #3a8a3a; width: 8px; height: 2px; }
+#chart-legend .dot-animal { background: #ccc;     width: 8px; height: 2px; }
+#chart-legend .dot-energy { background: #fa0;     width: 8px; height: 2px; }
+
+/* ── Janela gráfico vitalidade ──────────────────────────────────── */
+#fp-chart-vitals {
+  min-width: 422px;
+  max-width: 422px;
+  z-index: 100;
+}
+
+#fp-chart-vitals.fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw !important;
+  height: 100vh !important;
+  min-width: unset;
+  max-width: unset;
+  z-index: 300;
+  transform: none !important;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+#fp-chart-vitals.fullscreen .fp-header {
+  display: none;
+}
+
+#fp-chart-vitals.fullscreen .fp-body {
+  padding: 0 !important;
+  border: none;
+}
+
+#fp-chart-vitals.fullscreen #chart-vitals {
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 8, 0, 0.55); /* mesma transparência do gráfico temporal */
+  border: none;
+  pointer-events: none;
+}
+
+/* Botão fullscreen do vitals — mesmo estilo que btn-chart-fullscreen */
+#btn-vitals-fullscreen {
+  position: absolute;
+  top: 4px;
+  right: 24px; /* esquerda do fp-close */
+  background: rgba(10,18,10,0.80);
+  border: 1px solid #2a5a2a;
+  color: #5c5;
+  font-size: 13px;
+  padding: 2px 5px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 101;
+  pointer-events: all;
+}
+#btn-vitals-fullscreen:hover { background: rgba(20,50,20,0.95); color: #7fff7f; }
+
+/* Em tela cheia fica no canto superior direito */
+#fp-chart-vitals.fullscreen #btn-vitals-fullscreen {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  pointer-events: all;
+  z-index: 302;
+}
+
+.fp-chart-body {
+  padding: 0 !important;
+}
+
+#chart-vitals {
+  display: block;
+  background: rgba(5,12,5,0.88); /* mesma transparência do gráfico temporal */
+  border: 1px solid #1a3a1a;
+}
+
+/* ── Scrollbar do painel ───────────────────────────────────────── */
+#panel::-webkit-scrollbar { width: 4px; }
+#panel::-webkit-scrollbar-track { background: #060e06; }
+#panel::-webkit-scrollbar-thumb { background: #1a4a1a; }
+
+/* ── Gauges de indicadores ─────────────────────────────────────── */
+.gauge-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0;
+}
+
+.gauge-label {
+  color: #6a9a6a;
+  font-size: 10px;
+  min-width: 84px;
+  flex-shrink: 0;
+}
+
+.gauge-bar {
+  flex: 1;
+  height: 5px;
+  background: #060e06;
+  border: 1px solid #1a3a1a;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.gauge-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.35s ease;
+  min-width: 2px;
+}
+
+.gauge-plants  { background: linear-gradient(to right, #1a5a1a, #3dcc3d); }
+.gauge-animals { background: linear-gradient(to right, #4a3000, #c8a000); }
+.gauge-energy  { background: linear-gradient(to right, #4a3000, #f5c300, #fff); }
+
+.gauge-val {
+  color: #9fc;
+  font-size: 10px;
+  min-width: 28px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ── Legenda visual dos animais ────────────────────────────────── */
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 6px;
+  margin: 4px 0 6px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #7a9a7a;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+/* ── Linha de evento no HUD ────────────────────────────────────── */
+.hud-event-line {
+  color: #f99;
+  font-size: 11px;
+}
+
+/* ── Toast de evento estocástico ───────────────────────────────── */
+#event-toast {
+  position: fixed;
+  bottom: 210px; right: 10px;
+  background: rgba(80,20,0,0.9);
+  border: 1px solid #a44;
+  color: #f99;
+  padding: 6px 12px;
+  font-size: 11px;
+  z-index: 150;
+  transition: opacity 0.4s;
+  pointer-events: none;
+  max-width: 240px;
+}
+#event-toast.hidden { opacity: 0; }

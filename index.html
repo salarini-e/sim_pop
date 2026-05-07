@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulação de Ecossistema — Metamodelo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── HUD top-right ────────────────────────────────────────── -->
+  <div id="hud">
+    <span id="hud-turn">Turno: 0</span>
+    <span id="hud-plants">Plantas: 0</span>
+    <span id="hud-animals">Animais: 0</span>
+    <span id="hud-energy">Energia: 0</span>
+    <span id="hud-avg">Ē: 0 / animal</span>
+    <span id="hud-event" class="hud-event-line" style="display:none"></span>
+    <span id="hud-mode">[ Modo: Vida ]</span>
+  </div>
+
+  <!-- ── Canvas principal ─────────────────────────────────────── -->
+  <canvas id="world"></canvas>
+
+  <!-- ── Barra fixa topo-esquerda ────────────────────────────── -->
+  <div id="topbar">
+    <button id="btn-menu">MENU</button>
+    <button id="btn-about">Sobre</button>
+  </div>
+
+  <!-- ── Janela flutuante: MENU ───────────────────────────────── -->
+  <div id="fp-menu" class="floating-panel" style="top:36px;left:8px">
+    <div class="fp-header">
+      <span class="fp-title">MENU</span>
+      <button class="fp-close">✕</button>
+    </div>
+    <div class="fp-body menu-body">
+      <button class="menu-item" data-opens="fp-simulacao">Simulação</button>
+      <button class="menu-item" data-opens="fp-ecologia">Ecologia</button>
+      <button class="menu-item" data-opens="fp-indicadores">Indicadores</button>
+      <button class="menu-item" data-opens="fp-legenda">Legenda</button>
+      <div class="menu-separator"></div>
+      <div class="menu-action-row">
+        <span>Graf. Populacional</span>
+        <button id="btn-toggle-chart" class="toggle on">ON</button>
+      </div>
+      <div class="menu-action-row">
+        <span>Graf. Natalidade/Morte</span>
+        <button id="btn-toggle-vitals" class="toggle">OFF</button>
+      </div>
+      <button class="menu-item" id="btn-export">Exportar JSON</button>
+    </div>
+  </div>
+
+  <!-- ── Janela: Simulação + Playback ─────────────────────────── -->
+  <div id="fp-simulacao" class="floating-panel hidden" style="top:60px;left:60px">
+    <div class="fp-header">
+      <span class="fp-title">SIMULAÇÃO</span>
+      <button class="fp-close">✕</button>
+    </div>
+    <div class="fp-body">
+      <div class="section">
+        <label>Seed</label>
+        <div class="row">
+          <input id="cfg-seed" type="number" value="42" min="0" />
+          <button id="btn-rand-seed" title="Seed aleatória">⟳</button>
+        </div>
+      </div>
+      <div class="section">
+        <label>Animais iniciais: <span id="lbl-animals">2</span></label>
+        <input id="cfg-animals" type="range" min="1" max="50" value="2" />
+      </div>
+      <div class="section">
+        <label>Densidade plantas: <span id="lbl-density">90</span>%</label>
+        <input id="cfg-density" type="range" min="10" max="100" value="90" />
+      </div>
+      <div class="section center">
+        <button id="btn-restart" class="btn-primary">▶ Reiniciar Simulação</button>
+      </div>
+      <div class="fp-subsection-title">PLAYBACK</div>
+      <div class="section">
+        <label>Velocidade: <span id="lbl-speed">10</span> ms/turno</label>
+        <input id="cfg-speed" type="range" min="0" max="200" value="10" />
+      </div>
+      <div class="section row-btns">
+        <button id="btn-pause" class="btn-secondary">⏸ Pausar</button>
+        <button id="btn-toggle-land" class="btn-secondary">🌍 Terra</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Janela: Ecologia ──────────────────────────────────────── -->
+  <div id="fp-ecologia" class="floating-panel hidden" style="top:60px;left:330px">
+    <div class="fp-header">
+      <span class="fp-title">ECOLOGIA</span>
+      <button class="fp-close">✕</button>
+    </div>
+    <div class="fp-body">
+      <div class="section">
+        <label>Repro. planta ≥ <span id="lbl-plant-repro">5</span> energia</label>
+        <input id="cfg-plant-repro" type="range" min="5" max="80" value="5" />
+      </div>
+      <div class="section">
+        <label>Repro. animal ≥ <span id="lbl-animal-repro">150</span> energia</label>
+        <input id="cfg-animal-repro" type="range" min="50" max="400" value="150" />
+      </div>
+      <div class="section">
+        <label>Vida animal: <span id="lbl-lifespan">50</span> turnos</label>
+        <input id="cfg-lifespan" type="range" min="20" max="400" value="50" />
+      </div>
+      <div class="section">
+        <label>Taxa metabólica: <span id="lbl-metabolism">9</span></label>
+        <input id="cfg-metabolism" type="range" min="1" max="20" value="9" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Janela: Indicadores (abre por default) ───────────────── -->
+  <div id="fp-indicadores" class="floating-panel hidden">
+    <div class="fp-header">
+      <span class="fp-title">INDICADORES</span>
+      <button class="fp-close">✕</button>
+    </div>
+    <div class="fp-body">
+      <div class="gauge-row">
+        <span class="gauge-label">Cobertura vegetal</span>
+        <div class="gauge-bar">
+          <div id="gauge-plants" class="gauge-fill gauge-plants" style="width:0%"></div>
+        </div>
+        <span id="lbl-gauge-plants" class="gauge-val">0%</span>
+      </div>
+      <div class="gauge-row">
+        <span class="gauge-label">Animais</span>
+        <div class="gauge-bar">
+          <div id="gauge-animals" class="gauge-fill gauge-animals" style="width:0%"></div>
+        </div>
+        <span id="lbl-gauge-animals" class="gauge-val">0</span>
+      </div>
+      <div class="gauge-row">
+        <span class="gauge-label">Energia média</span>
+        <div class="gauge-bar">
+          <div id="gauge-energy" class="gauge-fill gauge-energy" style="width:0%"></div>
+        </div>
+        <span id="lbl-gauge-energy" class="gauge-val">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Janela: Legenda (abre por default no canto inf-esq) ──── -->
+  <div id="fp-legenda" class="floating-panel hidden">
+    <div class="fp-header">
+      <span class="fp-title">LEGENDA</span>
+      <button class="fp-close">✕</button>
+    </div>
+    <div class="fp-body">
+      <div class="legend-grid">
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#373700;border:1px solid #888;"></div>
+          <span>Baixa energia</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#f5c300;border:1px solid #fa0;"></div>
+          <span>Alta energia</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#fff;border:1px solid #aaa;"></div>
+          <span>Animal velho</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#cc0000;border:1px solid #f55;"></div>
+          <span>Reproduzindo</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="width:5px;height:5px;background:#c8a000;border:1px solid #fa0;"></div>
+          <span>Jovem (menor)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#c8a000;border:1px solid #fa0;"></div>
+          <span>Adulto</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Janela flutuante: Sobre ────────────────────────────────────────── -->
+  <div id="fp-about" class="floating-panel hidden" style="top:60px;left:50%;transform:translateX(-50%)">
+    <div class="fp-header">
+      <span class="fp-title">SOBRE</span>
+      <button class="fp-close">✕</button>
+    </div>
+    <div class="fp-body fp-about-body">
+
+      <h2 class="fp-about-title">Simulação de Ecossistema</h2>
+      <p class="fp-about-intro">Simulador de ecossistema baseado em <strong>arquitetura de metamodelo</strong> — seis submodelos independentes coordenados por um gerenciador central. O sistema é completamente determinístico dado uma seed, e satisfaz <strong>conservação exata de energia</strong> em todos os turnos.</p>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Arquitetura</div>
+        <p>O <strong>MetamodelManager</strong> orquestra seis submodelos executados em sequência a cada turno. Cada submodelo recebe apenas os modificadores necessários e não acessa o estado global diretamente — o metamodelo injeta dependências via <code>init()</code>. A ordem de execução por turno é:</p>
+        <ol class="fp-about-ol">
+          <li>Estocástico → calcula modificadores ambientais</li>
+          <li>Energia → crescimento vegetal e propagação de plantas</li>
+          <li>Metabolismo → movimento, alimentação e custo metabólico</li>
+          <li>Reprodução → filhos por fissão com transferência de energia</li>
+          <li>Mortalidade → remove mortos e devolve energia ao solo</li>
+          <li>Demografia → atualiza idades e classes etárias</li>
+        </ol>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Conservação de Energia</div>
+        <p>A energia total do sistema — <em>Σ terra + Σ plantas + Σ animais</em> — é idêntica do turno zero ao fim da simulação. Não existe criação nem destruição de energia:</p>
+        <ul class="fp-about-ul">
+          <li>Terra → planta: absorção via <code>LAND_TO_PLANT_RATE = 8%/turno</code></li>
+          <li>Planta → animal: eficiência de conversão 75%; os 25% restantes voltam à terra</li>
+          <li>Animal → terra: custo metabólico e energia ao morrer retornam ao solo</li>
+          <li>Animal → filhote: pai cede exatamente 50% de sua energia ao filho</li>
+        </ul>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Submodelo de Energia</div>
+        <p>Gerencia o solo e a vegetação. Cada célula armazena até 100 unidades de energia no solo e 100 numa planta. A cada turno, 8% da energia do solo é absorvida pela planta existente. Ao saturar, o excesso transborda para vizinhos ortogonais. Plantas se propagam para células vazias vizinhas com probabilidade 4%/turno quando acima do limiar de reprodução configurável.</p>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Submodelo Demográfico</div>
+        <p>Cada animal possui <strong>variabilidade genética</strong>: o tempo de vida máximo varia ±20% em relação ao parâmetro base. A classe etária determina cor e tamanho visual, taxa de mortalidade e elegibilidade para reprodução:</p>
+        <ul class="fp-about-ul">
+          <li><strong>Jovem</strong> (0–30% da vida): menor, mortalidade baixa (0,2%/turno)</li>
+          <li><strong>Adulto</strong> (30–75%): tamanho médio, mortalidade mínima (0,1%/turno)</li>
+          <li><strong>Velho</strong> (75–100%): maior, mortalidade alta (1,8%/turno), metabolismo reduzido</li>
+        </ul>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Submodelo de Metabolismo</div>
+        <p>A cada turno cada animal: (1) tenta comer a planta na célula atual; (2) move-se para a célula vizinha com mais planta (75% de chance) ou aleatória; (3) tenta comer novamente; (4) paga custo metabólico que retorna ao solo. Jovens consomem 60% e velhos 70% da taxa base configurável (1–20 por turno).</p>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Submodelo de Reprodução</div>
+        <p>Reprodução assexuada por fissão. Condições: energia ≥ limiar configurável e idade ≥ 30% do ciclo de vida. A probabilidade base é 8%/turno quando elegível. O pai cede 50% de sua energia ao filhote, que nasce em célula vizinha vazia. Nenhuma energia é criada.</p>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Submodelo de Mortalidade</div>
+        <p>Quatro causas de morte: (1) <em>idade</em> — ao atingir <code>maxLifespan</code>; (2) <em>inanição</em> — energia ≤ 0; (3) <em>probabilística</em> — taxa por classe etária; (4) <em>ambiental</em> — multiplicadores de eventos estocásticos. Ao morrer, toda a energia restante volta ao solo da célula ocupada.</p>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Eventos Estocásticos</div>
+        <p>Quatro eventos raros com probabilidade modelada por processo de Poisson (por turno):</p>
+        <ul class="fp-about-ul">
+          <li><strong>Seca</strong> (0,8%/turno, 10–30 turnos): fertilidade ×0,2, crescimento ×0,3, mortalidade ×1,5</li>
+          <li><strong>Praga</strong> (0,6%/turno, 5–20 turnos): mortalidade ×3,0, metabolismo ×1,5</li>
+          <li><strong>Geada</strong> (0,7%/turno, 8–25 turnos): crescimento ×0,2, mortalidade ×1,8, metabolismo ×1,6</li>
+          <li><strong>Florescimento</strong> (1,0%/turno, 5–15 turnos): fertilidade ×2,5, reprodução ×1,5, mortalidade ×0,7</li>
+        </ul>
+        <p>Modificadores de múltiplos eventos simultâneos são compostos multiplicativamente.</p>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Codificação Visual</div>
+        <p>Cada animal é um quadrado desenhado no canvas (células de 10×10 px):</p>
+        <ul class="fp-about-ul">
+          <li><strong>Cor</strong>: gradiente mostarda escuro (#373700) → âmbar brilhante (#f5c300) proporcional à energia</li>
+          <li><strong>Branqueamento</strong>: mistura progressiva com branco ao longo da fase de velhice</li>
+          <li><strong>Vermelho</strong>: animal pronto para reproduzir (energia ≥ limiar + idade elegível)</li>
+          <li><strong>Tamanho</strong>: jovem = 4px, adulto = 6px, velho = 8px (centrado na célula)</li>
+        </ul>
+        <div class="fp-about-swatches">
+          <div class="fp-about-swatch-item"><div class="fp-about-dot" style="background:#373700;border:1px solid #666"></div><span>Baixa energia</span></div>
+          <div class="fp-about-swatch-item"><div class="fp-about-dot" style="background:#f5c300;border:1px solid #fa0"></div><span>Alta energia</span></div>
+          <div class="fp-about-swatch-item"><div class="fp-about-dot" style="background:#fff;border:1px solid #aaa"></div><span>Velhice</span></div>
+          <div class="fp-about-swatch-item"><div class="fp-about-dot" style="background:#cc0000;border:1px solid #f55"></div><span>Reproduzindo</span></div>
+        </div>
+      </div>
+
+      <div class="fp-about-section">
+        <div class="fp-about-section-title">Parâmetros Configuráveis</div>
+        <ul class="fp-about-ul">
+          <li><strong>Seed</strong>: inteiro positivo que inicializa o PRNG (xoshiro128) — mesma seed = mesma simulação</li>
+          <li><strong>Animais iniciais</strong>: 1–50 animais colocados em posições aleatórias</li>
+          <li><strong>Densidade vegetal</strong>: 10–100% das células inicializadas com planta</li>
+          <li><strong>Energia mínima planta</strong>: limiar para propagação vegetativa (5–80)</li>
+          <li><strong>Energia mínima animal</strong>: limiar para reprodução (50–400)</li>
+          <li><strong>Tempo de vida</strong>: ciclo de vida base em turnos (20–400); genética aplica ±20%</li>
+          <li><strong>Taxa metabólica</strong>: custo base por turno (1–20); influencia o ritmo de consumo</li>
+        </ul>
+      </div>
+
+      <p class="fp-about-rule">Invariante absoluta: Σ energia(terra) + Σ energia(plantas) + Σ energia(animais) = constante.</p>
+    </div>
+  </div>
+  <!-- ── Janela flutuante: Gráfico Vitalidade ────────────────── -->
+  <div id="fp-chart-vitals" class="floating-panel hidden" style="bottom:10px;right:440px">
+    <div class="fp-header">
+      <span class="fp-title">NATALIDADE / MORTALIDADE</span>
+      <button class="fp-close">✕</button>
+    </div>
+    <div class="fp-body fp-chart-body">
+      <canvas id="chart-vitals" width="420" height="160"></canvas>
+    </div>
+    <button id="btn-vitals-fullscreen" class="fp-chart-btn" title="Tela cheia">⛶</button>
+  </div>
+  <!-- ── Modal resultados multi-iteração ─────────────────────── -->
+  <div id="modal-results" class="modal hidden">
+    <div class="modal-box wide">
+      <h2>Resultados – Múltiplas Iterações</h2>
+      <pre id="results-text"></pre>
+      <button id="btn-results-close">Fechar</button>
+    </div>
+  </div>
+
+  <!-- ── Canvas mini-gráfico ──────────────────────────────────── -->
+  <div id="chart-wrapper">
+    <div id="chart-drag-handle"></div>
+    <canvas id="chart" width="420" height="180"></canvas>
+    <button id="btn-chart-fullscreen" title="Gráfico tela cheia">⛶</button>
+  </div>
+
+  <!-- ── Scripts (ordem importa: submodelos → metamodel → ui) ── -->
+  <script src="submodels/energy.js"></script>
+  <script src="submodels/demography.js"></script>
+  <script src="submodels/metabolism.js"></script>
+  <script src="submodels/reproduction.js"></script>
+  <script src="submodels/mortality.js"></script>
+  <script src="submodels/stochastic.js"></script>
+  <script src="metrics.js"></script>
+  <script src="metamodel.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
